@@ -85,7 +85,7 @@ export function ChatTab() {
       }}>
         <label htmlFor="chat-in" className="sr-only">Message {room === "all" ? "everyone" : "your team"}</label>
         <input id="chat-in" className="field" value={text} onChange={(e) => setText(e.target.value)} maxLength={500}
-          placeholder={room === "all" ? "Message everyone" : "Message your team"} autoComplete="off" />
+          placeholder={room === "all" ? "Message everyone" : "Message your team"} autoComplete="off" enterKeyHint="send" />
         <button className="btn btn-primary px-4" disabled={!text.trim()} aria-label="Send"><PaperPlaneRight size={18} weight="fill" aria-hidden /></button>
       </form>
     </div>

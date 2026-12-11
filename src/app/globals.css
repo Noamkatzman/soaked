@@ -46,12 +46,12 @@ body { font-family: var(--font-geist-sans), system-ui, sans-serif; -webkit-tap-h
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
 .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
 .btn-danger { background: var(--purge); color: #160604; }
-.field { width: 100%; min-height: 44px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); padding: .6rem .8rem; color: var(--text); }
+.field { width: 100%; min-height: 44px; font-size: 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); padding: .6rem .8rem; color: var(--text); }
 .field::placeholder { color: #7b8a95; }
 .field:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 
-dialog.sheet { margin: auto auto 0; width: 100%; max-width: 480px; max-height: 92dvh; border-radius: 20px 20px 0 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 0; }
+dialog.sheet { overscroll-behavior: contain; margin: auto auto 0; width: 100%; max-width: 480px; max-height: 92dvh; border-radius: 20px 20px 0 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 0; }
 dialog.sheet::backdrop { background: rgb(5 8 10 / .7); }
 
 /* Target reveal: card flips face up. */
@@ -86,3 +86,5 @@ dialog.sheet::backdrop { background: rgb(5 8 10 / .7); }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .siren { animation: none; }
 }
+
+button, a, label { touch-action: manipulation; }

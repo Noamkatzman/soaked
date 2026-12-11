@@ -35,7 +35,7 @@ export function TargetTab() {
       {incoming.map((c) => <IncomingClaim key={c.id} c={c} />)}
 
       {!meAlive ? (
-        <Empty title="You got soaked" body="You're out of the hunt. The feed, chat and radar still work, so stick around for the finale." />
+        <Empty title="You got soaked" body="You're out of the hunt. You can still watch the feed and talk in chat until someone wins." />
       ) : (
         <section aria-labelledby="target-h" className="flip">
           <h2 id="target-h" className="sr-only">Your target</h2>

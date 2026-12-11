@@ -98,7 +98,7 @@ function Post({ post }: { post: PostV }) {
           </ul>
           <form className="mt-3 flex gap-2" onSubmit={async (e) => { e.preventDefault(); await a.comment(c.id, text); setText(""); }}>
             <label htmlFor={`c-${c.id}`} className="sr-only">Comment</label>
-            <input id={`c-${c.id}`} className="field" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder="Say something" />
+            <input id={`c-${c.id}`} className="field" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder="Say something" enterKeyHint="send" />
             <button className="btn btn-primary" disabled={!text.trim()}>Post</button>
           </form>
           <div className="mt-3 flex gap-4 text-xs text-muted">
