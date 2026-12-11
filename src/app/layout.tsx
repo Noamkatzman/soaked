@@ -11,7 +11,7 @@ const display = Big_Shoulders({ variable: "--font-display", subsets: ["latin"], 
 
 export const metadata: Metadata = {
   title: "SOAKED: מלחמת מים לכל השכבה",
-  description: "מלחמת מים לכל השכבה. מטרות סודיות, סרטוני הוכחה, פרג׳ים ובאונטי.",
+  description: "מלחמת מים לכל השכבה. מטרות סודיות, סרטוני הוכחה, טיהורים ופרס על הראש.",
   appleWebApp: { capable: true, title: "SOAKED", statusBarStyle: "black-translucent" },
 };
 
