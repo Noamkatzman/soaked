@@ -7,6 +7,7 @@ import {
   assertRingIntegrity, eliminate, splashReason, startGame, targetOf, winner,
   type GameState,
 } from "@/engine/ring";
+import { DEMO_TEXT, type DemoLang } from "./text";
 
 export const ME = "you";
 export type Mode = "solo" | "duo" | "squad";
@@ -47,44 +48,33 @@ export type DemoState = {
   safeHours: SafeHours[]; safeItems: string[]; bountyHours: number;
   revealedTarget: string | null;
   center: { lat: number; lng: number };
+  /** Missing on saves from before Hebrew support: those were English. */
+  lang?: DemoLang;
 };
 
-// ───────────────────────── setup ─────────────────────────
+const X = (s: DemoState) => DEMO_TEXT[s.lang ?? "en"];
 
-const BOT_NAMES = [
-  "Noa Katz", "Eli Rosen", "Tamar Saad", "Diego Marín", "Priya Nair", "Owen Tate",
-  "Lior Ben-Ami", "Amara Osei", "Kai Watanabe", "Sofia Greco", "Theo Laurent", "Zara Haddad",
-  "Yoni Dahan", "Mila Petrova", "Ravi Kapoor",
-];
-const TEAM_NAMES = ["Pool Sharks", "Wet Paint", "Drip Squad", "Low Tide", "Hose Bros", "Rip Current", "Puddle Gang", "Squall"];
-const BOT_CHAT = [
-  "who has the purge schedule", "my target is never home bro", "the floaties rule is a crime",
-  "someone was in a bush outside my house", "practice ends at 7, im safe till then", "who soaked Eli lmao",
-  "bounty kids better hide", "i fear no one except whoever has me", "bringing a bucket tomorrow",
-];
-const DISPUTES = [
-  "I was holding my duck, check the clip", "That was during practice, safe hours",
-  "Barely touched my shoe", "I had goggles on",
-];
-const CAPTIONS = ["got em at the bus stop", "behind the car, never saw it", "drive-by", "mailbox ambush", "porch light betrayal"];
+// ───────────────────────── setup ─────────────────────────
 
 let idn = 0;
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${(idn++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const pick = <T,>(xs: readonly T[]) => xs[Math.floor(Math.random() * xs.length)];
 const jitter = (n: number, spread: number) => n + (Math.random() - 0.5) * spread;
 
-export function newDemo(opts: { mode: Mode; myName: string }): DemoState {
+export function newDemo(opts: { mode: Mode; myName: string; lang?: DemoLang }): DemoState {
+  const lang: DemoLang = opts.lang ?? "en";
+  const L = DEMO_TEXT[lang];
   const teamSize = opts.mode === "solo" ? 1 : opts.mode === "duo" ? 2 : 3;
   const total = 12;
-  const names = [...BOT_NAMES].sort(() => Math.random() - 0.5).slice(0, total - 1);
+  const names = [...L.botNames].sort(() => Math.random() - 0.5).slice(0, total - 1);
   const center = { lat: 32.0853, lng: 34.7818 };
 
   const teams: Team[] = [];
   const players: Player[] = [];
-  const all = [opts.myName.trim() || "You", ...names];
+  const all = [opts.myName.trim() || L.you, ...names];
   all.forEach((name, i) => {
     const t = Math.floor(i / teamSize);
-    if (!teams[t]) teams[t] = { id: `team_${t}`, name: teamSize === 1 ? name : TEAM_NAMES[t % TEAM_NAMES.length] };
+    if (!teams[t]) teams[t] = { id: `team_${t}`, name: teamSize === 1 ? name : L.teamNames[t % L.teamNames.length] };
     players.push({
       id: i === 0 ? ME : `bot_${i}`, name, hue: Math.floor((i * 137) % 360), teamId: teams[t].id,
       isBot: i !== 0, role: i === 0 ? "admin" : "player",
@@ -103,21 +93,18 @@ export function newDemo(opts: { mode: Mode; myName: string }): DemoState {
   const engine = startGame(players.map((p) => ({ id: p.id, unitId: p.teamId, alive: true })));
   const s: DemoState = {
     version: 1,
-    gameName: "Class of '27 Splash-Off", code: "WET4ME", mode: opts.mode, teamSize,
+    gameName: L.gameName, lang, code: "WET4ME", mode: opts.mode, teamSize,
     status: "active", startedAt: start, now: start, engine, players, teams,
     claims: [], posts: [], chat: [], notes: [], purge: null,
-    safeHours: [
-      { label: "School hours", days: [1, 2, 3, 4, 5], start: 8, end: 15 },
-      { label: "Sports practice", days: [2, 4], start: 17, end: 19 },
-    ],
-    safeItems: ["Floaties on both arms", "Swim goggles on your face", "Holding a rubber duck"],
+    safeHours: L.safeHours.map((h) => ({ ...h, days: [...h.days] })),
+    safeItems: [...L.safeItems],
     bountyHours: 24, revealedTarget: null, center,
   };
   s.chat.push({
     id: uid("m"), teamId: null, playerId: ME, kind: "broadcast", pinned: true, at: start,
-    body: "Game on. Safe: school hours, practice, floaties, goggles, rubber duck. 24h without a splash = bounty.",
+    body: L.rules,
   });
-  note(s, "game_started", "The game is on. Tap your card to reveal your target.");
+  note(s, "game_started", L.started);
   return s;
 }
 
@@ -208,11 +195,11 @@ export function submitClaim(
   s0: DemoState, victimId: string, media?: { url: string; type: "photo" | "video" }, caption?: string,
 ): DemoState {
   const s = clone(s0);
-  if (!isAlive(s, ME)) throw new DemoError("You're out. Spectators can't splash.");
+  if (!isAlive(s, ME)) throw new DemoError("spectator");
   const why = splashReason(withPurge(s), ME, victimId);
-  if (!why) throw new DemoError("That player isn't a legal target right now.");
-  if (safeNow(s)) throw new DemoError(`Safe hours (${safeNow(s)!.label}). Splashes don't count right now.`);
-  if (openClaimOn(s, victimId)) throw new DemoError("Someone already has an open claim on them.");
+  if (!why) throw new DemoError("not_your_target");
+  if (safeNow(s)) throw new DemoError("safe_hours");
+  if (openClaimOn(s, victimId)) throw new DemoError("claim_already_open");
   s.claims.unshift({
     id: uid("c"), attackerId: ME, victimId, reason: why, status: "pending",
     mediaUrl: media?.url, mediaType: media?.type, caption: caption?.trim() || undefined,
@@ -225,13 +212,13 @@ export function submitClaim(
 export function respond(s0: DemoState, claimId: string, accept: boolean, reason?: string): DemoState {
   const s = clone(s0);
   const c = s.claims.find((x) => x.id === claimId);
-  if (!c || c.status !== "pending") throw new DemoError("That claim is already closed.");
+  if (!c || c.status !== "pending") throw new DemoError("claim_closed");
   if (accept) approve(s, c);
   else {
-    if (!reason?.trim()) throw new DemoError("Say why you're disputing it.");
+    if (!reason?.trim()) throw new DemoError("reason_required");
     c.status = "disputed";
     c.dispute = reason.trim();
-    note(s, "dispute", `${player(s, c.victimId).name} disputed a splash. Review it in Mod.`);
+    note(s, "dispute", X(s).disputed(player(s, c.victimId).name));
   }
   return s;
 }
@@ -240,12 +227,12 @@ export function respond(s0: DemoState, claimId: string, accept: boolean, reason?
 export function resolve(s0: DemoState, claimId: string, ok: boolean): DemoState {
   const s = clone(s0);
   const c = s.claims.find((x) => x.id === claimId);
-  if (!c || (c.status !== "pending" && c.status !== "disputed")) throw new DemoError("That claim is already closed.");
+  if (!c || (c.status !== "pending" && c.status !== "disputed")) throw new DemoError("claim_closed");
   if (ok) approve(s, c);
   else {
     c.status = "rejected";
     c.resolvedAt = s.now;
-    if (c.attackerId === ME) note(s, "claim_rejected", "A moderator rejected your splash claim.");
+    if (c.attackerId === ME) note(s, "claim_rejected", X(s).rejected);
   }
   return s;
 }
@@ -268,17 +255,17 @@ function approve(s: DemoState, c: Claim) {
   s.players.filter((p) => p.teamId === attackerTeam).forEach((p) => (p.lastSplashAt = c.occurredAt));
   s.posts.unshift({ claimId: c.id, hidden: false, reactions: { splash: [], fire: [], skull: [], laugh: [], cap: [] }, comments: [] });
 
-  if (c.victimId === ME) note(s, "out", "You got soaked. You're out, but you can still watch the feed.");
-  if (c.attackerId === ME) note(s, "splash", `Splash confirmed on ${player(s, c.victimId).name}.`);
+  if (c.victimId === ME) note(s, "out", X(s).out);
+  if (c.attackerId === ME) note(s, "splash", X(s).splash(player(s, c.victimId).name));
   const after = myTarget(s)?.team.id;
   if (after && after !== before) {
     s.revealedTarget = null;
-    note(s, "new_target", "You have a new target. Tap your card to reveal it.");
+    note(s, "new_target", X(s).newTarget);
   }
   const w = winner(s.engine);
   if (w) {
     s.status = "ended";
-    note(s, "game_over", `${team(s, w).name} won the game.`);
+    note(s, "game_over", X(s).won(team(s, w).name));
   }
 }
 
@@ -287,9 +274,9 @@ export function startPurge(s0: DemoState, minutes: number): DemoState {
   s.purge = { startsAt: s.now, endsAt: s.now + minutes * 60_000 };
   s.chat.push({
     id: uid("m"), teamId: null, playerId: ME, kind: "broadcast", pinned: true, at: s.now,
-    body: `PURGE for ${minutes} min. No safe hours, no safe items. Everyone is fair game.`,
+    body: X(s).purgeBroadcast(minutes),
   });
-  note(s, "purge", `Purge is live for ${minutes} minutes.`);
+  note(s, "purge", X(s).purgeNote(minutes));
   return s;
 }
 export function endPurge(s0: DemoState): DemoState {
@@ -302,7 +289,7 @@ export function placeBounty(s0: DemoState, teamId: string): DemoState {
   const s = clone(s0);
   if (!s.engine.bounties.includes(teamId) && s.engine.ring.includes(teamId)) {
     s.engine.bounties.push(teamId);
-    if (teamId === me(s).teamId) note(s, "bounty", "A bounty is on your head. Anyone can soak you now.");
+    if (teamId === me(s).teamId) note(s, "bounty", X(s).bountyOn);
   }
   return s;
 }
@@ -376,7 +363,7 @@ export function tick(s0: DemoState, minutes: number): DemoState {
   s.now += minutes * 60_000;
   if (s.purge && s.now >= s.purge.endsAt) {
     s.purge = null;
-    note(s, "purge_over", "The purge is over. Safe rules are back.");
+    note(s, "purge_over", X(s).purgeOver);
   }
 
   // drift bot positions a little
@@ -388,7 +375,7 @@ export function tick(s0: DemoState, minutes: number): DemoState {
     const last = Math.max(s.startedAt, ...members.map((p) => p.lastSplashAt ?? 0));
     if (s.now - last > s.bountyHours * 3_600_000 && !s.engine.bounties.includes(unit)) {
       s.engine.bounties.push(unit);
-      if (unit === me(s).teamId) note(s, "bounty", `No splash in ${s.bountyHours}h. You have a bounty: anyone can soak you.`);
+      if (unit === me(s).teamId) note(s, "bounty", X(s).bountyAuto(s.bountyHours));
     }
   }
 
@@ -398,8 +385,8 @@ export function tick(s0: DemoState, minutes: number): DemoState {
     if (Math.random() < 0.75) approve(s, c);
     else {
       c.status = "disputed";
-      c.dispute = pick(DISPUTES);
-      note(s, "dispute", `${player(s, c.victimId).name} disputed a splash. Review it in Mod.`);
+      c.dispute = pick(X(s).disputes);
+      note(s, "dispute", X(s).disputed(player(s, c.victimId).name));
     }
     if (s.status !== "active") return s;
   }
@@ -419,16 +406,16 @@ export function tick(s0: DemoState, minutes: number): DemoState {
     const v = own.length && Math.random() < 0.8 ? pick(own) : pick(victims);
     s.claims.unshift({
       id: uid("c"), attackerId: a.id, victimId: v.id, reason: splashReason(st, a.id, v.id)!,
-      status: "pending", occurredAt: s.now, createdAt: s.now, caption: pick(CAPTIONS),
+      status: "pending", occurredAt: s.now, createdAt: s.now, caption: pick(X(s).captions),
     });
-    if (v.id === ME) note(s, "claim", `${a.name} says they soaked you. Confirm or dispute it.`);
+    if (v.id === ME) note(s, "claim", X(s).claim(a.name));
   }
 
   // bots talk
   if (Math.random() < Math.min(0.6, minutes / 60)) {
     const b = pick(s.players.filter((p) => p.isBot && isAlive(s, p.id)).concat(s.players.filter((p) => p.isBot)));
     const teamOnly = s.teamSize > 1 && Math.random() < 0.3;
-    s.chat.push({ id: uid("m"), teamId: teamOnly ? b.teamId : null, playerId: b.id, body: pick(BOT_CHAT), at: s.now, kind: "chat" });
+    s.chat.push({ id: uid("m"), teamId: teamOnly ? b.teamId : null, playerId: b.id, body: pick(X(s).chat), at: s.now, kind: "chat" });
   }
   // bots react to recent posts
   for (const p of s.posts.slice(0, 3)) {

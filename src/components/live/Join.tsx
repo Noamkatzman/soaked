@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { sb } from "@/lib/supabase";
+import { useT } from "@/i18n";
 import { friendlyError } from "@/game/types";
 import { useUser } from "./useUser";
 
@@ -10,6 +11,7 @@ import { useUser } from "./useUser";
 export default function Join() {
   const user = useUser();
   const router = useRouter();
+  const t = useT().join;
   const code = decodeURIComponent(location.pathname.split("/").pop() ?? "").toUpperCase();
   const team = new URLSearchParams(location.search).get("team");
   const [teamName, setTeamName] = useState("");
@@ -29,19 +31,19 @@ export default function Join() {
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-[480px] flex-col px-5 pb-10 pt-8">
       <Link href="/games" className="display text-2xl text-accent">Soaked</Link>
-      <h1 className="display mt-10 text-6xl">Join game</h1>
-      <p className="mt-3 font-mono text-2xl tracking-widest">{code}</p>
+      <h1 className="display mt-10 text-6xl">{t.title}</h1>
+      <p className="mt-3 font-mono text-2xl tracking-widest" dir="ltr">{code}</p>
       <form className="mt-8 space-y-5" onSubmit={join}>
         {team ? (
-          <p className="text-muted">You&apos;re joining a friend&apos;s team.</p>
+          <p className="text-muted">{t.friendTeam}</p>
         ) : (
           <div>
-            <label htmlFor="tn" className="mb-2 block text-sm font-semibold">Team name <span className="font-normal text-muted">(team games only)</span></label>
-            <input id="tn" className="field" value={teamName} onChange={(e) => setTeamName(e.target.value)} maxLength={40} placeholder="Leave empty to use your name" />
+            <label htmlFor="tn" className="mb-2 block text-sm font-semibold">{t.teamName} <span className="font-normal text-muted">{t.teamNameHint}</span></label>
+            <input id="tn" className="field" value={teamName} onChange={(e) => setTeamName(e.target.value)} maxLength={40} placeholder={t.teamNamePh} />
           </div>
         )}
         {err && <p className="text-sm text-purge" role="alert">{err}</p>}
-        <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Joining..." : "Join"}</button>
+        <button className="btn btn-primary w-full" disabled={busy}>{busy ? t.joining : t.join}</button>
       </form>
     </main>
   );

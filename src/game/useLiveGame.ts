@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PROOF_BUCKET, sb } from "@/lib/supabase";
+import { t as tr } from "@/i18n";
 import {
   EMOJIS, friendlyError, safeWindow,
   type ClaimV, type Emoji, type GameActions, type GameView, type LocationMode, type MsgV, type NoteV,
@@ -107,7 +108,7 @@ export function toView(r: LiveRaw, now: number, revealedTeam: string | null, myP
     else if (!p.alive) status = "out";
     else if (bountyTeams.includes(p.team_id)) status = "bounty";
     else if (safeNow) status = "safe";
-    return { id: p.id, name: prof?.display_name ?? "Player", hue: hueOf(prof?.avatar_seed), teamId: p.team_id, alive: p.alive, status };
+    return { id: p.id, name: prof?.display_name ?? "?", hue: hueOf(prof?.avatar_seed), teamId: p.team_id, alive: p.alive, status };
   });
   const pv = (id: string) => players.find((p) => p.id === id);
   const teams: TeamV[] = r.teams.map((x) => ({ id: x.id, name: x.name }));
@@ -151,11 +152,15 @@ export function toView(r: LiveRaw, now: number, revealedTeam: string | null, myP
     id: m.id, teamId: m.team_id, playerId: m.player_id, body: m.body, at: t(m.created_at), kind: m.kind, pinned: m.pinned,
   }));
 
-  const notes: NoteV[] = r.notes.map((n) => ({ id: n.id, kind: n.kind, body: n.body, at: t(n.created_at), read: !!n.read_at }));
+  const N = tr().notes;
+  const notes: NoteV[] = r.notes.map((n) => {
+    const known = N[n.kind];
+    return { id: n.id, kind: n.kind, body: typeof known === "string" ? known : n.body, at: t(n.created_at), read: !!n.read_at };
+  });
   // The server has no "you scored" alert, so my approved claims become one (drives the splash burst).
   for (const c of claims) {
     if (c.attackerId === meRow.id && c.status === "approved") {
-      notes.push({ id: `splash-${c.id}`, kind: "splash", body: `Confirmed: you soaked ${pv(c.victimId)?.name ?? "your target"}.`, at: c.createdAt, read: true });
+      notes.push({ id: `splash-${c.id}`, kind: "splash", body: N.splash(pv(c.victimId)?.name ?? ""), at: c.createdAt, read: true });
     }
   }
   notes.sort((a, b) => b.at - a.at);

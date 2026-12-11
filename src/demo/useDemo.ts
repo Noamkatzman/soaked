@@ -1,4 +1,5 @@
 "use client";
+import { friendlyError } from "@/game/types";
 import { useSyncExternalStore } from "react";
 import { DemoError, type DemoState } from "./store";
 
@@ -34,12 +35,12 @@ export function setDemo(next: DemoState | null) {
 
 /** Run a store action. Returns an error message for the UI, or null. */
 export function act(fn: (s: DemoState) => DemoState): string | null {
-  if (!state) return "No demo running.";
+  if (!state) return friendlyError("no_demo");
   try {
     setDemo(fn(state));
     return null;
   } catch (e) {
-    if (e instanceof DemoError) return e.message;
+    if (e instanceof DemoError) return friendlyError(e.message);
     throw e;
   }
 }

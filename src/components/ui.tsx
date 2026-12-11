@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Crosshair, Drop, Skull, Trophy, Umbrella, X } from "@phosphor-icons/react";
+import { t as tr, useT } from "@/i18n";
 
 export function Avatar({ name, hue, size = 40, out = false }: { name: string; hue: number; size?: number; out?: boolean }) {
   const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -20,16 +21,17 @@ export function Avatar({ name, hue, size = 40, out = false }: { name: string; hu
 }
 
 export type Status = "alive" | "out" | "bounty" | "safe" | "winner";
-const STATUS: Record<Status, { label: string; cls: string; Icon: typeof Drop }> = {
-  alive: { label: "In", cls: "bg-accent/15 text-accent", Icon: Drop },
-  out: { label: "Soaked", cls: "bg-white/5 text-muted", Icon: Skull },
-  bounty: { label: "Bounty", cls: "bg-bounty/15 text-bounty", Icon: Crosshair },
-  safe: { label: "Safe", cls: "bg-safe/15 text-safe", Icon: Umbrella },
-  winner: { label: "Winner", cls: "bg-accent text-accent-ink", Icon: Trophy },
+const STATUS: Record<Status, { cls: string; Icon: typeof Drop }> = {
+  alive: { cls: "bg-accent/15 text-accent", Icon: Drop },
+  out: { cls: "bg-white/5 text-muted", Icon: Skull },
+  bounty: { cls: "bg-bounty/15 text-bounty", Icon: Crosshair },
+  safe: { cls: "bg-safe/15 text-safe", Icon: Umbrella },
+  winner: { cls: "bg-accent text-accent-ink", Icon: Trophy },
 };
 
 export function StatusPill({ status }: { status: Status }) {
-  const { label, cls, Icon } = STATUS[status];
+  const { cls, Icon } = STATUS[status];
+  const label = useT().status[status];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${cls}`}>
       <Icon size={13} weight="bold" aria-hidden />
@@ -40,6 +42,7 @@ export function StatusPill({ status }: { status: Status }) {
 
 /** Bottom sheet built on <dialog>: focus trap, Esc to close, backdrop click to close. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -57,7 +60,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-4">
         <h2 className="display text-2xl">{title}</h2>
-        <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full hover:bg-white/5" aria-label="Close">
+        <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full hover:bg-white/5" aria-label={t.close}>
           <X size={20} />
         </button>
       </div>
@@ -79,12 +82,13 @@ export function Empty({ title, body, children }: { title: string; body: string; 
 }
 
 export function clock(ms: number) {
-  return new Date(ms).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  return new Date(ms).toLocaleString(tr().locale, { weekday: "short", hour: "numeric", minute: "2-digit" });
 }
 export function ago(from: number, now: number) {
   const m = Math.max(0, Math.round((now - from) / 60_000));
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
+  const t = tr().time;
+  if (m < 1) return t.justNow;
+  if (m < 60) return t.minAgo(m);
   const h = Math.round(m / 60);
-  return h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
+  return h < 24 ? t.hAgo(h) : t.dAgo(Math.round(h / 24));
 }

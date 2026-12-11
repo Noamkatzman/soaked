@@ -4,21 +4,17 @@ import { ChatCircle, Drop, EyeSlash, Fire, Flag, Ghost, Skull, Smiley, Share } f
 import { useGame } from "@/game/context";
 import { EMOJIS, player, type Emoji, type PlayerV, type PostV } from "@/game/types";
 import { Avatar, Empty, ago } from "@/components/ui";
+import { useT } from "@/i18n";
 
-const REACT: Record<Emoji, { Icon: typeof Fire; label: string }> = {
-  splash: { Icon: Drop, label: "Splash" },
-  fire: { Icon: Fire, label: "Fire" },
-  skull: { Icon: Skull, label: "Dead" },
-  laugh: { Icon: Smiley, label: "Funny" },
-  cap: { Icon: Ghost, label: "Cap" },
-};
+const REACT: Record<Emoji, typeof Fire> = { splash: Drop, fire: Fire, skull: Skull, laugh: Smiley, cap: Ghost };
 
 export function FeedTab() {
   const { v } = useGame();
+  const F = useT().feed;
   const posts = v.posts.filter((p) => !p.hidden || v.isStaff);
-  if (!posts.length) return <Empty title="No splashes yet" body="Confirmed splashes land here with their proof. First one sets the tone." />;
+  if (!posts.length) return <Empty title={F.emptyTitle} body={F.emptyBody} />;
   return (
-    <ol className="space-y-6" aria-label="Splash feed">
+    <ol className="space-y-6" aria-label={F.aria}>
       {posts.map((p) => <Post key={p.claimId} post={p} />)}
     </ol>
   );
@@ -27,6 +23,8 @@ export function FeedTab() {
 function Post({ post }: { post: PostV }) {
   const { v, a } = useGame();
   const c = v.claims.find((x) => x.id === post.claimId);
+  const T = useT();
+  const F = T.feed;
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [shared, setShared] = useState(false);
@@ -37,7 +35,7 @@ function Post({ post }: { post: PostV }) {
   if (!att || !vic) return null;
 
   async function share() {
-    const msg = `${att!.name} soaked ${vic!.name} in ${v.gameName}`;
+    const msg = F.shareText(att!.name, vic!.name, v.gameName);
     try {
       if (navigator.share) await navigator.share({ title: "SOAKED", text: msg });
       else { await navigator.clipboard.writeText(msg); setShared(true); }
@@ -49,17 +47,17 @@ function Post({ post }: { post: PostV }) {
       <div className="flex items-center gap-3 px-4 py-3">
         <Avatar name={att.name} hue={att.hue} size={36} />
         <p className="min-w-0 text-sm leading-tight">
-          <span className="font-semibold">{att.name}</span> soaked <span className="font-semibold">{vic.name}</span>
-          <span className="block text-xs text-muted">{ago(c.occurredAt, v.now)}{c.reason !== "target" && `, ${c.reason} splash`}</span>
+          <span className="font-semibold">{att.name}</span> {F.soaked} <span className="font-semibold">{vic.name}</span>
+          <span className="block text-xs text-muted">{ago(c.occurredAt, v.now)}{c.reason !== "target" && `, ${T.reasonSplash[c.reason]}`}</span>
         </p>
       </div>
 
       <div className="relative aspect-[4/5] bg-panel-2">
         {c.mediaUrl && c.mediaType === "video" ? (
-          <video src={c.mediaUrl} controls playsInline preload="metadata" className="h-full w-full object-cover" aria-label={`Proof clip: ${att.name} soaks ${vic.name}`} />
+          <video src={c.mediaUrl} controls playsInline preload="metadata" className="h-full w-full object-cover" aria-label={F.clipAria(att.name, vic.name)} />
         ) : c.mediaUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.mediaUrl} alt={`Proof photo: ${att.name} soaks ${vic.name}`} className="h-full w-full object-cover" loading="lazy" />
+          <img src={c.mediaUrl} alt={F.photoAria(att.name, vic.name)} className="h-full w-full object-cover" loading="lazy" />
         ) : (
           <NoClip attacker={att} victim={vic} demo={v.kind === "demo"} />
         )}
@@ -69,7 +67,8 @@ function Post({ post }: { post: PostV }) {
 
       <div className="flex flex-wrap items-center gap-1.5 px-3 py-3">
         {EMOJIS.map((e) => {
-          const { Icon, label } = REACT[e];
+          const Icon = REACT[e];
+          const label = F.react[e];
           const n = post.reactions[e].length;
           const on = post.reactions[e].includes(v.meId);
           return (
@@ -80,14 +79,14 @@ function Post({ post }: { post: PostV }) {
           );
         })}
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-          className="ml-auto flex min-h-[40px] items-center gap-1 rounded-full px-3 text-sm text-muted hover:text-text">
-          <ChatCircle size={18} aria-hidden />{post.comments.length}<span className="sr-only"> comments</span>
+          className="ms-auto flex min-h-[40px] items-center gap-1 rounded-full px-3 text-sm text-muted hover:text-text">
+          <ChatCircle size={18} aria-hidden />{post.comments.length}<span className="sr-only"> {F.comments}</span>
         </button>
-        <button type="button" onClick={share} className="grid size-10 place-items-center rounded-full text-muted hover:text-text" aria-label="Share">
+        <button type="button" onClick={share} className="grid size-10 place-items-center rounded-full text-muted hover:text-text" aria-label={F.share}>
           <Share size={18} aria-hidden />
         </button>
       </div>
-      {shared && <p className="px-4 pb-2 text-xs text-accent" role="status">Copied to clipboard.</p>}
+      {shared && <p className="px-4 pb-2 text-xs text-accent" role="status">{F.copied}</p>}
 
       {open && (
         <div className="border-t border-line px-4 py-3">
@@ -97,18 +96,18 @@ function Post({ post }: { post: PostV }) {
             ))}
           </ul>
           <form className="mt-3 flex gap-2" onSubmit={async (e) => { e.preventDefault(); await a.comment(c.id, text); setText(""); }}>
-            <label htmlFor={`c-${c.id}`} className="sr-only">Comment</label>
-            <input id={`c-${c.id}`} className="field" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder="Say something" enterKeyHint="send" />
-            <button className="btn btn-primary" disabled={!text.trim()}>Post</button>
+            <label htmlFor={`c-${c.id}`} className="sr-only">{F.commentLabel}</label>
+            <input id={`c-${c.id}`} className="field" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={F.commentPh} enterKeyHint="send" />
+            <button className="btn btn-primary" disabled={!text.trim()}>{F.post}</button>
           </form>
           <div className="mt-3 flex gap-4 text-xs text-muted">
             <button type="button" className="flex min-h-[36px] items-center gap-1 hover:text-text" disabled={reported}
-              onClick={async () => { await a.report(c.id, "Reported from feed"); setReported(true); }}>
-              <Flag size={14} aria-hidden /> {reported ? "Reported to mods" : "Report"}
+              onClick={async () => { await a.report(c.id, F.reportReason); setReported(true); }}>
+              <Flag size={14} aria-hidden /> {reported ? F.reported : F.report}
             </button>
             {v.isStaff && (
               <button type="button" className="flex min-h-[36px] items-center gap-1 hover:text-text" onClick={() => a.hidePost(c.id)}>
-                <EyeSlash size={14} aria-hidden /> {post.hidden ? "Unhide" : "Hide from feed"}
+                <EyeSlash size={14} aria-hidden /> {post.hidden ? F.unhide : F.hide}
               </button>
             )}
           </div>
@@ -120,13 +119,14 @@ function Post({ post }: { post: PostV }) {
 
 /** Shown when a splash has no footage (demo bots). */
 function NoClip({ attacker, victim, demo }: { attacker: PlayerV; victim: PlayerV; demo: boolean }) {
+  const F = useT().feed;
   return (
-    <div className="absolute inset-0 overflow-hidden" role="img" aria-label={`${attacker.name} soaks ${victim.name}, no footage`}
+    <div className="absolute inset-0 overflow-hidden" role="img" aria-label={F.noClipAria(attacker.name, victim.name)}
       style={{ background: `radial-gradient(120% 80% at 30% 20%, hsl(${attacker.hue} 60% 30%), #0b0f13 70%)` }}>
       <div aria-hidden className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)", backgroundSize: "14px 14px" }} />
       <div className="absolute inset-x-0 bottom-0 p-5">
-        <p className="display text-7xl text-accent">Soaked</p>
-        <p className="mt-1 text-sm text-muted">{demo ? "Demo bot clip. Real games show the uploaded proof here." : "Proof is loading or was removed."}</p>
+        <p className="display text-7xl text-accent">{F.big}</p>
+        <p className="mt-1 text-sm text-muted">{demo ? F.noClipDemo : F.noClipLive}</p>
       </div>
     </div>
   );

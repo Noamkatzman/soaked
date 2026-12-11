@@ -12,16 +12,16 @@ export async function prepareMedia(file: File): Promise<PreparedMedia> {
     return { type: "photo", blob, thumb: url, url };
   }
   if (file.type.startsWith("video/")) {
-    if (file.size > MAX_VIDEO_BYTES) throw new Error("Video is over 50 MB. Trim it to the splash moment.");
+    if (file.size > MAX_VIDEO_BYTES) throw new Error("video_too_big");
     const url = URL.createObjectURL(file);
     const { thumb, duration } = await videoThumb(url);
     if (duration > MAX_VIDEO_SECONDS + 1) {
       URL.revokeObjectURL(url);
-      throw new Error(`Keep proof clips under ${MAX_VIDEO_SECONDS} seconds.`);
+      throw new Error("video_too_long");
     }
     return { type: "video", blob: file, thumb, url };
   }
-  throw new Error("Use a photo or a video.");
+  throw new Error("bad_file");
 }
 
 async function compressImage(file: File, maxSide: number, quality: number): Promise<Blob> {
@@ -32,7 +32,7 @@ async function compressImage(file: File, maxSide: number, quality: number): Prom
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't read that photo."))), "image/jpeg", quality));
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("bad_photo"))), "image/jpeg", quality));
 }
 
 function videoThumb(url: string): Promise<{ thumb: string; duration: number }> {
@@ -51,7 +51,7 @@ function videoThumb(url: string): Promise<{ thumb: string; duration: number }> {
       c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
       resolve({ thumb: c.toDataURL("image/jpeg", 0.7), duration: v.duration });
     };
-    v.onerror = () => reject(new Error("Couldn't read that video."));
+    v.onerror = () => reject(new Error("bad_video"));
   });
 }
 

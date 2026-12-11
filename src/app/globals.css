@@ -33,11 +33,11 @@
 }
 
 html, body { background: var(--ink); color: var(--text); }
-body { font-family: var(--font-geist-sans), system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--font-geist-sans), var(--font-he), system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
-.display { font-family: var(--font-display), var(--font-geist-sans), sans-serif; text-transform: uppercase; line-height: .92; }
+.display { font-family: var(--font-display), var(--font-he-display), var(--font-geist-sans), sans-serif; text-transform: uppercase; line-height: .92; }
 
 /* Buttons are full pills; cards 16px; inputs 12px. */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; font-weight: 600; transition: transform .15s cubic-bezier(.16,1,.3,1), background-color .15s, opacity .15s; white-space: nowrap; }

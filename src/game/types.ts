@@ -4,6 +4,7 @@
  * A GameView never contains the target ring unless the viewer is staff.
  */
 import type { PreparedMedia } from "@/lib/media";
+import { t } from "@/i18n";
 
 export type Status = "alive" | "out" | "bounty" | "safe" | "winner";
 export type Emoji = "splash" | "fire" | "skull" | "laugh" | "cap";
@@ -93,27 +94,10 @@ export function safeWindow(rules: SafeHoursV[], at: number, purge: boolean): Saf
   return rules.find((r) => r.days.includes(d.getDay()) && h >= r.start && h < r.end) ?? null;
 }
 
-/** Turn RPC/DB error codes into words. */
+/** Turn RPC/DB error codes into words in the current language. */
 export function friendlyError(msg: string): string {
-  const map: Record<string, string> = {
-    not_your_target: "That player isn't a legal target right now.",
-    safe_hours: "It's safe hours. Splashes don't count right now.",
-    safe_zone: "That spot is a safe zone.",
-    claim_already_open: "Someone already has an open claim on them.",
-    time_in_future: "Your phone's clock looks wrong.",
-    too_old: "Claims must be sent within 24 hours.",
-    bad_media_path: "Upload failed. Try again.",
-    not_staff: "Only mods can do that.",
-    not_host: "Only the host can do that.",
-    need_two_teams: "You need at least two teams to start.",
-    game_not_found: "No game with that code.",
-    game_already_started: "That game already started. Ask the host.",
-    team_full: "That team is full.",
-    team_not_found: "That team link is broken. Ask for a new one.",
-    reason_required: "Say why you're disputing it.",
-    claim_closed: "That claim is already closed.",
-    not_signed_in: "Sign in first.",
-  };
+  const map = t().errors;
+  if (/Failed to fetch|NetworkError|network/i.test(msg)) return map.offline;
   const code = Object.keys(map).find((k) => msg.includes(k));
   return code ? map[code] : msg;
 }

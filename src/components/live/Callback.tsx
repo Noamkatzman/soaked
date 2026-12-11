@@ -2,9 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sb } from "@/lib/supabase";
+import { useT } from "@/i18n";
 
 /** The magic link lands here. The browser client swaps the ?code= for a session, then we move on. */
 export default function Callback() {
+  const t = useT().callback;
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(location.search);
@@ -21,12 +23,12 @@ export default function Callback() {
       else setFailed(true);
     })();
   }, []);
-  if (!failed) return <p className="px-5 pt-16 text-center text-muted" role="status">Signing you in...</p>;
+  if (!failed) return <p className="px-5 pt-16 text-center text-muted" role="status">{t.signingIn}</p>;
   return (
     <main className="mx-auto max-w-[480px] px-5 pt-16">
-      <h1 className="display text-5xl">Link expired</h1>
-      <p className="mt-3 text-muted">Sign-in links work once and only on the browser that asked for them.</p>
-      <Link href="/login" className="btn btn-primary mt-8">Send a new link</Link>
+      <h1 className="display text-5xl">{t.expiredTitle}</h1>
+      <p className="mt-3 text-muted">{t.expiredBody}</p>
+      <Link href="/login" className="btn btn-primary mt-8">{t.newLink}</Link>
     </main>
   );
 }

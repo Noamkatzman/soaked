@@ -1,5 +1,5 @@
 "use client";
 import dynamic from "next/dynamic";
 import { PageSkeleton } from "@/components/live/Skeleton";
-const Join = dynamic(() => import("@/components/live/Join"), { ssr: false, loading: () => <PageSkeleton label="Loading invite" /> });
+const Join = dynamic(() => import("@/components/live/Join"), { ssr: false, loading: () => <PageSkeleton /> });
 export default function Loader() { return <Join />; }
