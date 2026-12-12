@@ -108,3 +108,7 @@ revoke execute on function soaked.push_on_notification() from public, anon, auth
 create trigger push_after_notification
   after insert on soaked.notifications
   for each row execute function soaked.push_on_notification();
+
+-- The push route connects with the publishable key. anon has no table grants in soaked,
+-- and can execute only take_push and push_gone, so schema usage exposes nothing else.
+grant usage on schema soaked to anon;
