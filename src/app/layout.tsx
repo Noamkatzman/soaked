@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "SOAKED: מלחמת מים לכל השכבה",
   description: "מלחמת מים לכל השכבה. מטרות סודיות, סרטוני הוכחה, טיהורים ופרס על הראש.",
   appleWebApp: { capable: true, title: "SOAKED", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

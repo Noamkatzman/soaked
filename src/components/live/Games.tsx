@@ -6,6 +6,7 @@ import { CaretRight, SignOut } from "@phosphor-icons/react";
 import { sb } from "@/lib/supabase";
 import { useT } from "@/i18n";
 import { LangToggle } from "@/i18n/ui";
+import { PushCard } from "./PushCard";
 import { friendlyError } from "@/game/types";
 import { useUser } from "./useUser";
 
@@ -56,6 +57,7 @@ export default function Games() {
       </header>
 
       <h1 className="display mt-8 text-5xl">{t.title}</h1>
+      <div className="mt-4"><PushCard compact /></div>
       {err && <p className="mt-4 rounded-xl bg-purge/15 p-3 text-sm text-purge" role="alert">{err}</p>}
       {games === null ? <div className="mt-6 h-20 animate-pulse rounded-2xl bg-panel" aria-busy="true" /> : games.length === 0 ? (
         <p className="mt-4 text-muted">{t.empty}</p>

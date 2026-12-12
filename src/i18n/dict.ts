@@ -334,8 +334,23 @@ export const he = {
     claim_rejected: "מנהל דחה את הדיווח שלך.",
     new_target: "יש לך מטרה חדשה. היכנסו למשחק כדי לחשוף אותה.",
     bounty: "יש פרס על הראש שלך. כולם יכולים להרטיב אותך עכשיו.",
+    game_started: "המשחק התחיל! היכנסו כדי לחשוף את המטרה שלכם.",
+    purge: "טיהור התחיל! אין הגנות עכשיו.",
     splash: (n: string) => `אושר: הרטבת את ${n}.`,
   } as { [k: string]: string | ((n: string) => string); splash: (n: string) => string },
+
+  push: {
+    title: "התראות לטלפון",
+    body: "תדעו מיד כשמישהו טוען שהרטיב אתכם, כשיש לכם מטרה חדשה או כשמתחיל טיהור.",
+    turnOn: "להפעיל התראות",
+    turningOn: "מפעילים...",
+    on: "התראות פעילות בטלפון הזה.",
+    turnOff: "לכבות",
+    denied: "ההתראות חסומות. אפשרו אותן בהגדרות הדפדפן לאתר הזה ונסו שוב.",
+    iosTitle: "התראות באייפון",
+    iosBody: "באייפון התראות עובדות רק מהמסך הראשי: לחצו על כפתור השיתוף, בחרו \"הוספה למסך הבית\", ופתחו את SOAKED משם.",
+    failed: "לא הצלחנו להפעיל התראות. נסו שוב.",
+  },
 
   errors: {
     not_your_target: "השחקן הזה לא מטרה חוקית כרגע.",
@@ -701,7 +716,22 @@ export const en: Dict = {
     claim_rejected: "A moderator rejected your splash claim.",
     new_target: "You have a new target. Open the app to reveal it.",
     bounty: "A bounty is on your head. Anyone can soak you now.",
+    game_started: "The game is on. Open it to reveal your target.",
+    purge: "Purge started. No safe rules right now.",
     splash: (n: string) => `Confirmed: you soaked ${n}.`,
+  },
+
+  push: {
+    title: "Phone alerts",
+    body: "Know right away when someone says they soaked you, when you get a new target, or when a purge starts.",
+    turnOn: "Turn on alerts",
+    turningOn: "Turning on...",
+    on: "Alerts are on for this phone.",
+    turnOff: "Turn off",
+    denied: "Alerts are blocked. Allow them for this site in your browser settings, then try again.",
+    iosTitle: "Alerts on iPhone",
+    iosBody: "On iPhone, alerts only work from the home screen: tap Share, pick \"Add to Home Screen\", then open SOAKED from there.",
+    failed: "Couldn't turn on alerts. Try again.",
   },
 
   errors: {

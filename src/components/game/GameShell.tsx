@@ -22,8 +22,9 @@ const ALL_TABS: { id: Tab; Icon: typeof Target }[] = [
   { id: "mod", Icon: Gavel },
 ];
 
-/** The in-game screen, shared by the demo and real games. `bar` is an optional strip above the tabs. */
-export function GameShell({ bar }: { bar?: ReactNode }) {
+/** The in-game screen, shared by the demo and real games. `bar` is an optional strip above the tabs;
+ *  `alertsTop` shows at the top of the alerts sheet (the real game puts the phone-alerts switch there). */
+export function GameShell({ bar, alertsTop }: { bar?: ReactNode; alertsTop?: ReactNode }) {
   const { v, a } = useGame();
   const T = useT();
   const S = T.shell;
@@ -101,6 +102,7 @@ export function GameShell({ bar }: { bar?: ReactNode }) {
       </nav>
 
       <Sheet open={notesOpen} onClose={() => setNotesOpen(false)} title={S.alertsTitle}>
+        {alertsTop && <div className="mb-4">{alertsTop}</div>}
         {v.notes.length === 0 ? <p className="text-sm text-muted">{S.nothing}</p> : (
           <ul className="divide-y divide-line">
             {v.notes.map((n) => (

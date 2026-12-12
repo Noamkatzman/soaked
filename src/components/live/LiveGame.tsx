@@ -7,6 +7,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { PageSkeleton } from "./Skeleton";
 import { Lobby } from "./Lobby";
 import { useT } from "@/i18n";
+import { PushCard } from "./PushCard";
 
 export default function LiveGame() {
   const user = useUser();
@@ -33,7 +34,7 @@ function Inner({ id }: { id: string }) {
   if (raw.game.status === "lobby" || !view) return <Lobby raw={raw} reload={reload} />;
   return (
     <GameProvider v={view} a={actions}>
-      <GameShell bar={
+      <GameShell alertsTop={<PushCard />} bar={
         <div className="flex items-center border-t border-line bg-panel/60 px-4 text-xs text-muted">
           <Link href="/games" className="flex min-h-[36px] items-center hover:text-text">{t.allGames}</Link>
           {error && <span className="ms-auto text-purge" role="status">{t.connTrouble}</span>}

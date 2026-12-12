@@ -8,6 +8,7 @@ import { friendlyError } from "@/game/types";
 import type { LiveRaw } from "@/game/useLiveGame";
 import { Avatar } from "@/components/ui";
 import { useT } from "@/i18n";
+import { PushCard } from "./PushCard";
 
 const hue = (seed: string) => parseInt((seed || "0").slice(0, 6), 16) % 360;
 
@@ -90,6 +91,8 @@ export function Lobby({ raw, reload }: { raw: LiveRaw; reload: () => void }) {
           ))}
         </div>
       </section>
+
+      <div className="mt-8"><PushCard /></div>
 
       <section aria-labelledby="safe-h" className="card mt-8 p-5">
         <h2 id="safe-h" className="font-semibold">{t.safeTitle}</h2>
